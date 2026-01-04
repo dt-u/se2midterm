@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layout/layout}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+          margin: 0;
+          background-color: #f4f6f9;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+          padding: 20px;
+          margin-top: 100px;
+        }
+        .user-detail {
+          display: flex; /* Use flexbox to align image and details side by side */
+          align-items: flex-start; /* Align items to the top */
+          background-color: #fff; /* White background for the card */
+          border-radius: 10px; /* Rounded corners like in the image */
+          padding: 20px; /* Padding inside the card */
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+        }
+        .user-detail img {
+          border-radius: 50%; /* Keep the circular image */
+          width: 100px; /* Smaller image size to match the proportions in the image */
+          height: 100px;
+          margin-right: 20px; /* Space between the image and the text */
+        }
+        .user-detail .details {
+          display: flex;
+          flex-direction: column; /* Stack the text vertically */
+          gap: 12px;
+        }
+        .user-detail h2 {
+          margin: 0; /* Remove default margin */
+          font-size: 24px; /* Larger font for the username, similar to the book title */
+          color: #000; /* Black color for the username */
+          padding-bottom: 10px;
+        }
+        .user-detail p {
+          margin: 5px 0; /* Small margin between lines */
+          font-size: 16px; /* Smaller font for email and role */
+          color: #666; /* Gray color for email and role */
+        }
+        .user-detail p strong {
+          color: #666; /* Ensure the labels (Email, Role) are also gray */
+          font-weight: 500;
+        }
+        .user-detail .details {
+      display: flex;
+      flex-direction: row; /* Thay từ column thành row để tạo 2 cột */
+      width: 100%;
+    }
+    .user-detail .left-column {
+      flex: 1; /* Cột trái chiếm 50% chiều rộng */
+    }
+    .user-detail .right-column {
+      flex: 1; /* Cột phải chiếm 50% chiều rộng */
+    }
+        .user-detail .details {
+      flex-direction: row; /* Thay đổi từ column thành row */
+      width: 100%;
+    }
+    .user-detail .left-column {
+      flex: 1;
+    }
+    .user-detail .right-column {
+      flex: 1; /* Giữ nguyên */
+      display: flex; /* Thêm để sử dụng flexbox */
+      flex-direction: column; /* Sắp xếp các phần tử theo cột */
+      justify-content: flex-end; /* Đẩy nội dung xuống dưới */
+    }
+         .update-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #4CAF50; /* Màu xanh lá */
+        }
+
+        .update-btn:hover {
+            color: #45a049;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="container">
+        <div class="user-detail">
+            <img alt="Profile Image" th:src="@{'/uploads/' + ${user.avatar}}"/>
+            <div class="details">
+                <div class="left-column">
+                    <h2 th:text="${user.username}">Username</h2>
+                    <p><strong>Tel:</strong> <span th:text="${user.tel}">Tel</span></p>
+                    <p><strong>Email:</strong> <span th:text="${user.email}">Email</span></p>
+                    <p><strong>Role:</strong>
+                        <span th:if="${#strings.equals(user.role.name, 'ROLE_ADMIN')}">Admin</span>
+                        <span th:if="${#strings.equals(user.role.name, 'ROLE_PROVIDER')}">Provider</span>
+                        <span th:if="${#strings.equals(user.role.name, 'ROLE_USER')}">Customer</span>
+                        <span th:if="${not (#strings.equals(user.role.name, 'ROLE_ADMIN') or #strings.equals(user.role.name, 'ROLE_PROVIDER') or #strings.equals(user.role.name, 'ROLE_USER'))}">Unknown</span>
+                    </p>
+                    <p><strong>Status:</strong>
+                        <span th:text="${user.status} ? 'Active' : 'Inactive'">Status</span>
+                    </p>
+                </div>
+                <div class="right-column">
+                    <p><strong>Created At:</strong> <span th:text="${user.createdAt}">Created At</span></p>
+                    <p><strong>Updated At:</strong> <span th:text="${user.updatedAt}">Updated At</span></p>
+                </div>
+                <div class="action-buttons">
+                    <a class="action-icon" th:href="@{/user/update/{id}(id=${encodedId})}" title="Update">
+                        <button class="update-btn" title="Update">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    (function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'92a730aa19448832',t:'MTc0MzY2ODg4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();
+</script>
+</body>
+</html>

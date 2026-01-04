@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://kit.fontawesome.com/0aff80b14d.js" crossorigin="anonymous"></script>
+  <title>Users</title>
+  <style>
+    /* Page background */
+    body {
+      margin: 0;
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Main container */
+    .container {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+    }
+
+    /* Header styling */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .header h2 {
+      font-size: 1.5rem;
+      margin: 0;
+    }
+
+    /* Table container */
+    .table-container {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    /* Table styling */
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .user-table thead tr {
+      border-bottom: 1px solid #eee;
+    }
+    .user-table th, .user-table td {
+      padding: 12px 15px;
+      vertical-align: middle;
+    }
+    .user-table th {
+      color: #666;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .user-table td {
+      color: #333;
+    }
+    .user-table tbody tr {
+      border-bottom: 1px solid #eee;
+    }
+    .user-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    .user-table tbody tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    /* Sort indicator */
+    .sort-indicator {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.8rem;
+    }
+
+    /* Update button styling */
+    .update-btn {
+      font-size: 1.2rem;
+      color: #6c757d;
+      cursor: pointer;
+    }
+    .update-btn:hover {
+      color: #343a40;
+    }
+
+    /* User avatar styling */
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Add user button */
+    .add-user-btn {
+      background-color: #0d6efd;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .add-user-btn:hover {
+      background-color: #0b5ed7;
+    }
+
+    /* Pagination */
+    .pagination-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    #pageSizeForm {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #pageSizeForm label {
+      font-size: 0.95rem;
+      color: #333;
+    }
+    #pageSize {
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      color: #333;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='gray' height='16' viewBox='0 0 24 24' width='16' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 16px;
+      padding-right: 32px;
+      transition: border-color 0.3s ease;
+    }
+    #pageSize:hover {
+      border-color: #999;
+    }
+    #pageSize:focus {
+      outline: none;
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
+    }
+    .pagination-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .pagination-links a {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 40px;
+      height: 40px;
+      color: #666;
+      text-decoration: none;
+      font-size: 1rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .pagination-links a.active {
+      background-color: #2196F3;
+      color: white;
+      font-weight: 500;
+    }
+    .pagination-links a:hover:not(.active) {
+      background-color: #f1f1f1;
+    }
+    .pagination-links a.prev, .pagination-links a.next {
+      color: #999;
+      font-weight: bold;
+    }
+
+    /* Search form */
+    #searchFormUser {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #searchFormUser input[type="text"] {
+      padding: 10px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 250px;
+      transition: all 0.3s ease;
+    }
+    #searchFormUser input[type="text"]:focus {
+      outline: none;
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    }
+    #searchFormUser button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    #searchFormUser button:hover {
+      background-color: #45a049;
+      transform: translateY(-1px);
+    }
+    #searchFormUser button:active {
+      transform: translateY(0);
+    }
+
+    /* Top controls */
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+
+      .top-controls {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      #searchFormUser {
+        width: 100%;
+      }
+
+      #searchFormUser input[type="text"] {
+        width: 100%;
+      }
+
+      .pagination-controls {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .user-table th,
+      .user-table td {
+        padding: 8px 10px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .user-table {
+        font-size: 0.9rem;
+      }
+
+      .user-table th,
+      .user-table td {
+        padding: 6px 8px;
+      }
+
+      .add-user-btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+      }
+    }
+  </style>
+  <script>
+    let sortCriteria = [];
+
+    function initializeSortCriteria() {
+      let params = new URLSearchParams(window.location.search);
+      const attributes = params.getAll('attribute');
+      const orders = params.getAll('order');
+      sortCriteria = [];
+
+      for (let i = 0; i < attributes.length; i++) {
+        sortCriteria.push({
+          field: attributes[i],
+          order: orders[i] || 'asc'
+        });
+      }
+    }
+
+    function toggleSort(field) {
+      let index = sortCriteria.findIndex(item => item.field === field);
+      if (index >= 0) {
+        if (sortCriteria[index].order === 'desc') {
+          sortCriteria.splice(index, 1);
+        } else {
+          sortCriteria[index].order = 'desc';
+        }
+      } else {
+        sortCriteria.push({ field: field, order: 'asc' });
+      }
+      redirectWithSort();
+    }
+
+    function redirectWithSort() {
+      let params = new URLSearchParams(window.location.search);
+      params.delete("attribute");
+      params.delete("order");
+
+      sortCriteria.forEach(item => {
+        params.append('attribute', item.field);
+        params.append('order', item.order);
+      });
+
+      window.location.href = '/user/list?' + params.toString();
+    }
+
+    function changePageSize() {
+      const newSize = document.getElementById('pageSize').value;
+      let params = new URLSearchParams(window.location.search);
+      params.set("size", newSize);
+      params.set("page", 0);
+
+      // Preserve sort parameters
+      window.location.href = '/user/list?' + params.toString();
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll('.sort-indicator').forEach(el => {
+        // Clear any existing content
+        el.innerHTML = '';
+      });
+
+      sortCriteria.forEach(item => {
+        const safeId = item.field.replace(/\./g, '-');
+        const indicator = document.getElementById('sort-' + safeId);
+        if (indicator) {
+          // Add Font Awesome icon based on sort order
+          const iconClass = item.order === 'asc' ? 'fa-arrow-up' : 'fa-arrow-down';
+          const icon = document.createElement('i');
+          icon.className = 'fa-solid ' + iconClass;
+          indicator.appendChild(icon);
+        }
+      });
+    }
+
+    function handleEnterUser(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        document.getElementById('searchFormUser').submit();
+      }
+    }
+
+    window.onload = function () {
+      initializeSortCriteria();
+      updateSortIndicators();
+    };
+  </script>
+</head>
+<body>
+<div layout:fragment="content" class="container">
+  <div class="top-controls">
+    <h2>Users</h2>
+
+    <form th:action="@{/user/search}" method="get" id="searchFormUser" autocomplete="off">
+      <input type="text" name="userQuery" placeholder="Search by User Name..." required onkeydown="handleEnterUser(event)">
+      <button type="submit"><i class="fa-solid fa-search"></i></button>
+    </form>
+
+    <a href="/user/add" class="add-user-btn">Add User</a>
+  </div>
+
+  <div th:if="${userPage.content.isEmpty()}" style="text-align: center; padding: 20px; color: #666; font-size: 1.2rem;">
+    No user found.
+  </div>
+
+  <div class="table-container">
+    <table class="user-table">
+      <thead>
+      <tr>
+        <th onclick="toggleSort('username')">Username <span id="sort-username" class="sort-indicator"></span></th>
+        <th onclick="toggleSort('name')">Name <span id="sort-name" class="sort-indicator"></span></th>
+        <th onclick="toggleSort('email')">Email <span id="sort-email" class="sort-indicator"></span></th>
+        <th>Profile Image</th>
+        <th onclick="toggleSort('role.name')">Role <span id="sort-role-name" class="sort-indicator"></span></th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="user : ${userPage.content}" th:onclick="|if(event.target.tagName !== 'A' && event.target.tagName !== 'I') window.location.href='@{/user/detail/{encodedId}(encodedId=${hashids.encode(user.id)})}'|" style="cursor: pointer;">
+        <td th:text="${user.username}">Username</td>
+        <td th:text="${user.name}">Name</td>
+        <td th:text="${user.email}">Email</td>
+        <td>
+          <img class="user-avatar" th:src="@{'/uploads/' + ${user.avatar}}" alt="Profile Image"/>
+        </td>
+        <td th:text="${user.role.name}">Role</td>
+        <td class="action-cell">
+          <a th:href="@{/user/update/{encodedId}(encodedId=${hashids.encode(user.id)})}" class="update-btn" title="Edit">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-controls" th:if="${userPage.totalElements > 5}">
+    <form id="pageSizeForm" th:action="@{/user/list}" method="get">
+      <input type="hidden" name="page" th:value="${userPage.number}"/>
+      <!-- Add hidden inputs for each sort parameter -->
+      <input type="hidden" name="size" th:value="${userPage.size}" />
+      <label for="pageSize">Items per page:</label>
+      <select id="pageSize" name="size" onchange="changePageSize()">
+        <option value="5" th:selected="${userPage.size == 5}">5</option>
+        <option value="10" th:selected="${userPage.size == 10}">10</option>
+        <option value="20" th:selected="${userPage.size == 20}">20</option>
+      </select>
+    </form>
+
+    <div class="pagination-links">
+      <a class="prev" th:if="${userPage.hasPrevious()}"
+         th:href="@{/user/list(page=${userPage.number - 1}, size=${userPage.size})}">&lt;</a>
+
+      <span th:each="i : ${#numbers.sequence(0, userPage.totalPages - 1)}">
+        <a th:href="@{/user/list(page=${i}, size=${userPage.size})}"
+           th:text="${i + 1}"
+           th:classappend="${userPage.number == i} ? ' active' : ''"></a>
+      </span>
+
+      <a class="next" th:if="${userPage.hasNext()}"
+         th:href="@{/user/list(page=${userPage.number + 1}, size=${userPage.size})}">&gt;</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

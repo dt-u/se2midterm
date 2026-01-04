@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update User</title>
+  <script>
+    function previewImage(event) {
+      var file = event.target.files[0];
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = document.createElement('img');
+          img.src = e.target.result;
+          img.style.width = "100px";
+          img.style.height = "100px";
+          img.style.borderRadius = "4px";
+          img.style.objectFit = "cover";
+
+          var uploadArea = document.getElementById('uploadArea');
+          uploadArea.innerHTML = "";
+          uploadArea.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    window.onload = function() {
+      // Store the checkbox element in a variable
+      var changePasswordCheckbox = document.getElementById('changePassword');
+
+      // Add the event listener properly
+      changePasswordCheckbox.addEventListener('change', function() {
+        // Get all password field elements
+        var passwordFields = document.querySelectorAll('.password-field');
+
+        // Loop through each password field and set display style
+        passwordFields.forEach(function(field) {
+          // Use the checkbox's checked property to determine display style
+          field.style.display = changePasswordCheckbox.checked ? 'flex' : 'none';
+        });
+      });
+
+      // Password validation
+      document.querySelector('form').addEventListener('submit', function(event) {
+        if (document.getElementById('changePassword').checked) {
+          var currentPassword = document.getElementById('currentPassword').value;
+          var password = document.getElementById('password').value;
+          var confirmPassword = document.getElementById('confirmPassword').value;
+          var passwordRegex = /^(?=.*\d)(?=.*[A-Z]).{6,60}$/;
+          var hasError = false;
+
+          // Check if current password is provided
+          if (!currentPassword) {
+            event.preventDefault();
+            document.getElementById('currentPasswordError').style.display = 'block';
+            hasError = true;
+          } else {
+            document.getElementById('currentPasswordError').style.display = 'none';
+          }
+
+          // Check if new password meets requirements
+          if (!passwordRegex.test(password)) {
+            event.preventDefault();
+            document.getElementById('passwordRequirementError').style.display = 'block';
+            hasError = true;
+          } else {
+            document.getElementById('passwordRequirementError').style.display = 'none';
+          }
+
+          // Check if passwords match
+          if (password !== confirmPassword) {
+            event.preventDefault();
+            document.getElementById('passwordMismatch').style.display = 'block';
+            hasError = true;
+          } else {
+            document.getElementById('passwordMismatch').style.display = 'none';
+          }
+
+          if (hasError) {
+            return false;
+          }
+        }
+      });
+
+      // Check if the checkbox is already checked on page load
+      if (changePasswordCheckbox.checked) {
+        var passwordFields = document.querySelectorAll('.password-field');
+        passwordFields.forEach(function(field) {
+          field.style.display = 'flex';
+        });
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 30px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      font-weight: 600;
+      border-bottom: 1px solid #e5e7eb;
+      color: #333;
+    }
+
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    label {
+      width: 300px;
+      font-size: 16px;
+      padding-top: 8px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .required {
+      color: #ef4444;
+      margin-left: 3px;
+    }
+
+    .input-container {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .form-container input[type="text"],
+    .form-container input[type="password"],
+    .form-container input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      background-color: #f9fafb;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    .form-container input[type="checkbox"] {
+      margin-right: 8px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .upload-area {
+      width: 120px;
+      height: 120px;
+      background-color: #f3f4f6;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+
+    .upload-area:hover {
+      border-color: #3b82f6;
+      background-color: #f0f7ff;
+    }
+
+    .upload-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .form-container input[type="text"]:hover,
+    .form-container input[type="password"]:hover,
+    .form-container input[type="email"]:hover,
+    textarea:hover,
+    select:hover {
+      border-color: #9ca3af;
+    }
+
+    .form-container input[type="text"]:focus,
+    .form-container input[type="password"]:focus,
+    .form-container input[type="email"]:focus,
+    textarea:focus,
+    select:focus {
+      background-color: #fff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      outline: none;
+    }
+
+    .form-container input::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .error {
+      color: #ef4444;
+      font-size: 14px;
+      margin-top: 5px;
+      display: block;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      line-height: 1.5;
+      position: relative;
+      border: 1px solid transparent;
+    }
+
+    .alert-danger {
+      color: #b91c1c;
+      background-color: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .alert-success {
+      color: #10b981;
+      background-color: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 32px;
+      gap: 12px;
+    }
+
+    .form-actions button,
+    .cancel-link {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .form-actions button {
+      background-color: #3b82f6;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .form-actions button:hover {
+      background-color: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .cancel-link {
+      background-color: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+    }
+
+    .cancel-link:hover {
+      background-color: #e5e7eb;
+      color: #1f2937;
+    }
+
+    /* Make sure the initial state is correct but can be overridden by JavaScript */
+    .password-field {
+      display: none;
+    }
+
+    .password-error {
+      color: #ef4444;
+      font-size: 14px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+        margin: 0 10px;
+      }
+
+      .form-group {
+        flex-direction: column;
+      }
+
+      label {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+
+      .input-container {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div layout:fragment="content">
+  <div class="container">
+    <h1>Update User</h1>
+    <div th:if="${success}" class="alert alert-success">User updated successfully!</div>
+    <div th:if="${error}" class="alert alert-danger">
+      <span th:text="${error}"></span>
+    </div>
+    <div class="form-container">
+      <form th:action="@{/user/update}" th:object="${user}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}" />
+        <div class="form-group">
+          <label for="username">Username <span class="required">*</span></label>
+          <div class="input-container">
+            <input type="text" id="username" th:field="*{username}" placeholder="Enter username" />
+            <div th:if="${#fields.hasErrors('username')}" class="error" th:errors="*{username}"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="name">Name</label>
+          <div class="input-container">
+            <input type="text" id="name" th:field="*{name}" placeholder="Enter name" />
+            <div th:if="${#fields.hasErrors('name')}" class="error" th:errors="*{name}"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-container">
+            <input type="email" id="email" th:field="*{email}" placeholder="Enter email" />
+            <div th:if="${#fields.hasErrors('email')}" class="error" th:errors="*{email}"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="userStatus">Status <span class="required">*</span></label>
+          <div class="input-container">
+            <select id="userStatus" name="status">
+              <option value="">-- Select Status --</option>
+              <option value="true" th:selected="${user.status == true}">Active</option>
+              <option value="false" th:selected="${user.status == false}">Inactive</option>
+            </select>
+            <div th:if="${#fields.hasErrors('status')}" class="error" th:errors="*{status}"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role <span class="required">*</span></label>
+          <div class="input-container">
+            <select id="role" name="roleId">
+              <option value="">-- Select Role --</option>
+              <option th:each="role : ${roles}"
+                      th:value="${role.id}"
+                      th:text="${role.name}"
+                      th:selected="${user.role != null and role.id == user.role.id}">
+              </option>
+            </select>
+            <div th:if="${#fields.hasErrors('role')}" class="error" th:errors="*{role}"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="profileImageInput">Profile Image</label>
+          <div class="input-container">
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('profileImageInput').click();">
+              <img th:if="${user.avatar != null}"
+                   th:src="@{'/uploads/' + ${user.avatar}}"
+                   style="width: 100%; height: 100%; object-fit: cover;" />
+              <span th:if="${user.avatar == null}">Click to upload</span>
+            </div>
+            <span class="upload-label">Click the box to upload a profile image</span>
+            <input type="file" id="profileImageInput" name="profileImage" accept=".png,.jpg,.jpeg"
+                   style="display:none;" onchange="previewImage(event)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="changePassword">Password</label>
+          <div class="input-container">
+            <label class="checkbox-label">
+              <input type="checkbox" id="changePassword" name="changePassword"> Change Password
+            </label>
+          </div>
+        </div>
+
+        <!-- Current Password Field -->
+        <div class="form-group password-field">
+          <label for="currentPassword">Current Password <span class="required">*</span></label>
+          <div class="input-container">
+            <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter current password">
+            <div id="currentPasswordError" class="password-error">Current password is required</div>
+          </div>
+        </div>
+
+        <!-- New Password Field -->
+        <div class="form-group password-field">
+          <label for="password">New Password <span class="required">*</span></label>
+          <div class="input-container">
+            <input type="password" id="password" name="password" placeholder="Enter new password">
+            <div th:if="${#fields.hasErrors('password')}" class="error" th:errors="*{password}"></div>
+            <div id="passwordRequirementError" class="password-error">Password must be 6-60 characters and contain at least 1 digit and 1 uppercase letter</div>
+          </div>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="form-group password-field">
+          <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+          <div class="input-container">
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password">
+            <div id="passwordMismatch" class="password-error">Passwords do not match</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="cancel-link" th:href="@{/user/list}">Cancel</a>
+          <button type="submit">Update User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

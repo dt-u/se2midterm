@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Details</title>
+    <style>
+        /* Page background */
+        body {
+            margin: 0;
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        /* Main container (card style) */
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Order header section */
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .order-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 15px 0;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .update-btn {
+            background-color: #4CAF50; /* green */
+        }
+        .update-btn:hover {
+            background-color: #45a049;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            }
+        .delete-btn:hover {
+            background-color: #e6366f;
+        }
+        /* Order info section */
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(2, 0.3fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .order-info-item {
+            margin: 0;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .order-info-label {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Status select styling */
+        .status-select {
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+            background-color: white;
+            min-width: 150px;
+        }
+
+        /* Enhanced status text for non-admins */
+        .status-text {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-width: 120px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background-color: #757575; /* Default gray */
+        }
+
+        /* Status colors based on value */
+        .status-pending {
+            background-color: #ff9800 !important; /* Orange */
+        }
+
+        .status-processing {
+            background-color: #2196F3 !important; /* Blue */
+        }
+
+
+
+        .status-completed {
+            background-color: #4CAF50 !important; /* Green */
+        }
+
+        .status-cancelled {
+            background-color: #f44336 !important; /* Red */
+        }
+
+        /* Order items table */
+        .order-items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .order-items-table th {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .order-items-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-items-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Order summary section */
+        .order-summary {
+            margin-top: 20px;
+            margin-left: auto;
+            width: 300px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            padding-top: 15px;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            text-align: right;
+        }
+
+        /* Error message */
+        .error-message {
+            color: #ff4081;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+         .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 24px;
+      gap: 12px;
+    }
+    .form-actions button {
+      padding: 8px 16px;
+      background-color: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .form-actions button:hover {
+      background-color: #2563eb;
+    }
+    </style>
+</head>
+<body>
+<div layout:fragment="content" class="container">
+    <div th:if="${order == null}">
+        <p class="error-message">No order found.</p>
+    </div>
+
+    <div th:if="${order != null}">
+        <form id="status-form" th:action="@{/order/save}" method="post">
+            <input type="hidden" name="encodedId" th:value="${order.encodedId}" />
+
+            <div class="order-header">
+                <h2 class="order-title">Order Details</h2>
+                <div class="order-actions">
+                    <button class="action-btn update-btn" type="submit">Save Changes</button>
+                </div>
+            </div>
+
+            <div class="order-info">
+                <p class="order-info-item">
+                    <span class="order-info-label">Created Date:</span>
+                    <span th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy')}">12 Apr 2021</span>
+                </p>
+
+                <p class="order-info-item" th:if="${order.user != null}">
+                    <span class="order-info-label">Customer Name:</span>
+                    <span th:text="${order.user.name}">Customer Name</span>
+                </p>
+
+                <p class="order-info-item" th:if="${order.user != null}">
+                    <span class="order-info-label">Customer Email:</span>
+                    <span th:text="${order.user.email}">Customer Email</span>
+                </p>
+
+                <div class="order-info-item">
+                    <span class="order-info-label">Status:</span>
+                    <select id="status" name="status" class="status-select">
+                        <option th:each="s : ${T(hanu.fit.se2.constant.OrderStatus).values()}"
+                                th:value="${s}"
+                                th:text="${s}"
+                                th:selected="${s == order.status}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </form>
+
+        <table class="order-items-table">
+            <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Quantity</th>
+                <th>Price</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.orderItems}">
+                <td th:text="${item.book.name}">Book Name</td>
+                <td th:text="${item.orderItemQuantity}">10</td>
+                <td th:text="'$' + ${item.orderItemPrice}">$10</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="order-summary">
+            <div class="summary-row">
+                <span class="summary-label">Subtotal:</span>
+                <span class="summary-value" th:text="'$' + ${totalPrice}">$170</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">VAT 0%:</span>
+                <span class="summary-value">$0.00</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Subtotal + VAT:</span>
+                <span class="summary-value" th:text="'$' + ${totalPrice}">$170</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Total:</span>
+                <span class="summary-value" th:text="'$' + ${totalPrice}">$170</span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

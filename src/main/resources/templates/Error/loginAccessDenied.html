@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #333;
+            opacity: 0.1;
+        }
+
+        .dot:nth-child(1) { top: 15%; left: 20%; }
+        .dot:nth-child(2) { top: 25%; left: 35%; }
+        .dot:nth-child(3) { top: 10%; left: 50%; }
+        .dot:nth-child(4) { top: 30%; left: 70%; }
+        .dot:nth-child(5) { top: 60%; left: 25%; }
+        .dot:nth-child(6) { top: 70%; left: 40%; }
+        .dot:nth-child(7) { top: 65%; left: 65%; }
+        .dot:nth-child(8) { top: 80%; left: 80%; }
+
+        .container {
+            text-align: center;
+            z-index: 2;
+            padding: 2rem;
+            max-width: 500px;
+        }
+
+        .error-code {
+            font-size: 8rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+            font-family: 'Arial', sans-serif;
+            line-height: 1;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .message {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .button {
+            display: inline-block;
+            background-color: #333;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+<div class="dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+</div>
+
+<div class="container">
+    <div class="error-code">403</div>
+    <h1 class="title">Access denied...</h1>
+    <p class="message">You don't have permission to access this page.</p>
+    <a th:href="@{/logout}" class="button">Log out</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Book</title>
+  <style>
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 30px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1, .form-title {
+      font-size: 24px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      font-weight: 600;
+      border-bottom: 1px solid #e5e7eb;
+      color: #333;
+    }
+
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    label {
+      width: 300px;
+      font-size: 16px;
+      padding-top: 8px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .required {
+      color: #ef4444;
+      margin-left: 3px;
+    }
+
+    .input-container {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .form-container input[type="text"],
+    .form-container input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      background-color: #f9fafb;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    .form-container input[type="text"]:hover,
+    .form-container input[type="number"]:hover,
+    textarea:hover,
+    select:hover {
+      border-color: #9ca3af;
+    }
+
+    .form-container input[type="text"]:focus,
+    .form-container input[type="number"]:focus,
+    textarea:focus,
+    select:focus {
+      background-color: #fff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      outline: none;
+    }
+
+    .form-container input::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .error {
+      color: #ef4444;
+      font-size: 14px;
+      margin-top: 5px;
+      display: block;
+    }
+
+    .error-message {
+      background-color: #fff;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      margin: 20px auto;
+      text-align: center;
+      color: #ef4444;
+      font-size: 14px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      line-height: 1.5;
+      position: relative;
+      border: 1px solid transparent;
+    }
+
+    .alert-danger {
+      color: #b91c1c;
+      background-color: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .alert-success {
+      color: #10b981;
+      background-color: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 32px;
+      gap: 12px;
+    }
+
+    .form-actions button,
+    .cancel-link {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .form-actions button {
+      background-color: #3b82f6;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .form-actions button:hover {
+      background-color: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .cancel-link {
+      background-color: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+    }
+
+    .cancel-link:hover {
+      background-color: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .upload-area {
+      width: 120px;
+      height: 120px;
+      background-color: #f3f4f6;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+
+    .upload-area:hover {
+      border-color: #3b82f6;
+      background-color: #f0f7ff;
+    }
+
+    .upload-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .category-container {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .category-select-btn {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      color: #4b5563;
+      transition: all 0.2s ease;
+    }
+
+    .category-select-btn:hover {
+      border-color: #9ca3af;
+    }
+
+    .category-select-btn:after {
+      content: "▼";
+      font-size: 10px;
+      margin-left: 10px;
+    }
+
+    .category-dropdown {
+      display: none;
+      position: absolute;
+      background-color: #fff;
+      min-width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 100;
+      border-radius: 6px;
+      margin-top: 2px;
+      border: 1px solid #d1d5db;
+    }
+
+    .category-search {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-bottom: 1px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .category-dropdown-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 16px;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background-color 0.2s ease;
+    }
+
+    .category-dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .category-dropdown-item:hover {
+      background-color: #f3f4f6;
+    }
+
+    .selected-categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .category-item {
+      background-color: #e9f2fe;
+      color: #3b82f6;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .remove-category {
+      margin-left: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+      transition: color 0.2s ease;
+    }
+
+    .remove-category:hover {
+      color: #ef4444;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+        margin: 0 10px;
+      }
+
+      .form-group {
+        flex-direction: column;
+      }
+
+      label {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+
+      .input-container, .category-container {
+        width: 100%;
+      }
+    }
+  </style>
+  <script>
+    function previewImage(event) {
+      const input = event.target;
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const uploadArea = document.getElementById('uploadArea');
+          uploadArea.innerHTML = `<img src="${e.target.result}" alt="Cover Preview" style="width:100%; height:100%; object-fit: cover; border-radius: 4px;">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function toggleCategory(element) {
+      if (element instanceof HTMLElement) {
+        const categoryId = element.getAttribute('data-cat-id');
+        const categoryName = element.getAttribute('data-cat-name');
+        handleCategoryToggle(categoryId, categoryName);
+      } else {
+        const categoryId = arguments[0];
+        const categoryName = arguments[1];
+        handleCategoryToggle(categoryId, categoryName);
+      }
+    }
+
+    function handleCategoryToggle(categoryId, categoryName) {
+      const selectedCategoriesContainer = document.getElementById('selectedCategories');
+      const hiddenInput = document.getElementById('category-' + categoryId);
+
+      if (hiddenInput) {
+        document.getElementById('category-item-' + categoryId).remove();
+        hiddenInput.remove();
+      } else {
+        const categoryItem = document.createElement('div');
+        categoryItem.id = 'category-item-' + categoryId;
+        categoryItem.className = 'category-item';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = categoryName;
+        categoryItem.appendChild(nameSpan);
+
+        const removeBtn = document.createElement('span');
+        removeBtn.className = 'remove-category';
+        removeBtn.setAttribute('data-cat-id', categoryId);
+        removeBtn.setAttribute('data-cat-name', categoryName);
+        removeBtn.textContent = '×';
+        removeBtn.onclick = function(event) {
+          event.stopPropagation();
+          toggleCategory(this);
+        };
+        categoryItem.appendChild(removeBtn);
+
+        selectedCategoriesContainer.appendChild(categoryItem);
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.id = 'category-' + categoryId;
+        input.name = 'categories';
+        input.value = categoryId;
+        document.getElementById('updateForm').appendChild(input);
+      }
+    }
+
+    function toggleCategoryDropdown() {
+      const dropdown = document.getElementById('categoryDropdown');
+      if (dropdown.style.display === 'block') {
+        dropdown.style.display = 'none';
+      } else {
+        dropdown.style.display = 'block';
+      }
+    }
+
+    function filterCategories() {
+      let input = document.getElementById("categorySearch").value.toLowerCase();
+      let categoryItems = document.querySelectorAll(".category-dropdown-item");
+
+      categoryItems.forEach(item => {
+        let categoryName = item.getAttribute("data-cat-name").toLowerCase();
+        if (categoryName.includes(input)) {
+          item.style.display = "block";
+        } else {
+          item.style.display = "none";
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const categoryItems = document.querySelectorAll('.category-dropdown-item');
+      categoryItems.forEach(function(item) {
+        item.addEventListener('click', function() {
+          const categoryId = this.getAttribute('data-cat-id');
+          const categoryName = this.getAttribute('data-cat-name');
+          toggleCategory(categoryId, categoryName);
+        });
+      });
+
+      document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('categoryDropdown');
+        if (dropdown && !event.target.closest('.category-container')) {
+          dropdown.style.display = 'none';
+        }
+      });
+
+      const dropdown = document.getElementById('categoryDropdown');
+      if (dropdown) {
+        dropdown.addEventListener('click', function(event) {
+          event.stopPropagation();
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+<div layout:fragment="content">
+  <div class="container">
+    <div th:if="${error != null or book == null}" class="error-message" th:text="${error}">Error Message</div>
+
+    <div th:if="${book != null}">
+      <h1>Update Book</h1>
+      <div class="form-container">
+        <form th:action="@{/book/update}" th:object="${book}" method="post" enctype="multipart/form-data" id="updateForm">
+          <input type="hidden" th:field="*{id}" />
+          <input type="hidden" name="user.id" th:field="${book.user}">
+          <input type="hidden" name="createdAt" th:value="${formattedCreatedAt}" />
+
+          <div class="form-group">
+            <label for="title">Title <span class="required">*</span></label>
+            <div class="input-container">
+              <input type="text" id="title" th:field="*{name}" placeholder="Enter book title" />
+              <div th:if="${#fields.hasErrors('name')}" class="error" th:errors="*{name}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="author">Author <span class="required">*</span></label>
+            <div class="input-container">
+              <input type="text" id="author" th:field="*{author}" placeholder="Enter author name" />
+              <div th:if="${#fields.hasErrors('author')}" class="error" th:errors="*{author}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price <span class="required">*</span></label>
+            <div class="input-container">
+              <input type="number" id="price" th:field="*{price}" placeholder="Enter price" />
+              <div th:if="${#fields.hasErrors('price')}" class="error" th:errors="*{price}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="stock">Stock Quantity <span class="required">*</span></label>
+            <div class="input-container">
+              <input type="number" id="stock" th:field="*{stockQuantity}" placeholder="Enter stock quantity" />
+              <div th:if="${#fields.hasErrors('stockQuantity')}" class="error" th:errors="*{stockQuantity}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="year">Publication Year <span class="required">*</span></label>
+            <div class="input-container">
+              <input type="number" id="year" th:field="*{publicationYear}" placeholder="Enter publication year" />
+              <div th:if="${#fields.hasErrors('publicationYear')}" class="error" th:errors="*{publicationYear}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <div class="input-container">
+              <textarea id="description" th:field="*{description}" placeholder="Enter description"></textarea>
+              <div th:if="${#fields.hasErrors('description')}" class="error" th:errors="*{description}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status <span class="required">*</span></label>
+            <div class="input-container">
+              <select id="status" th:field="*{status}">
+                <option value="">-- Select Status --</option>
+                <option th:value="Removed" th:text="Removed"></option>
+                <option th:value="For_Sale" th:text="For_Sale"></option>
+                <option th:value="Sold_Out" th:text="Sold_Out"></option>
+              </select>
+              <div th:if="${#fields.hasErrors('status')}" class="error" th:errors="*{status}"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Cover</label>
+            <div class="input-container">
+              <div class="upload-area" id="uploadArea" onclick="document.getElementById('coverImageInput').click();">
+                <img th:if="${book.bookCover != null}" th:src="@{'/images/' + ${book.bookCover}}"
+                     style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;" />
+                <span th:if="${book.bookCover == null}">Click to upload</span>
+              </div>
+              <span class="upload-label">Click the box to upload a book cover</span>
+              <input type="file" id="coverImageInput" name="coverImage" accept=".png,.jpg,.jpeg" style="display:none;" onchange="previewImage(event)">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Categories</label>
+            <div class="category-container">
+              <button type="button" class="category-select-btn" onclick="toggleCategoryDropdown()">
+                Select Categories
+              </button>
+
+              <div id="categoryDropdown" class="category-dropdown">
+                <input type="text" id="categorySearch" onkeyup="filterCategories()" placeholder="Search categories..." class="category-search">
+                <div id="categoryList">
+                  <div th:each="cat : ${categoriesList}" class="category-dropdown-item"
+                       th:attr="data-cat-id=${cat.id}, data-cat-name=${cat.name}">
+                    <span th:text="${cat.name}">Category Name</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="selectedCategories" class="selected-categories">
+                <div th:each="cat : ${book.categories}" th:id="'category-item-' + ${cat.id}" class="category-item">
+                  <span th:text="${cat.name}">Category Name</span>
+                  <span class="remove-category"
+                        th:attr="data-cat-id=${cat.id}, data-cat-name=${cat.name}"
+                        onclick="toggleCategory(this)">×</span>
+                  <input type="hidden" th:id="'category-' + ${cat.id}" name="categories" th:value="${cat.id}" />
+                </div>
+              </div>
+            </div>
+            <div th:if="${#fields.hasErrors('categories')}" class="error" th:errors="*{categories}"></div>
+          </div>
+
+          <div class="form-actions">
+            <a class="cancel-link" href="javascript:void(0);" onclick="history.back();">Cancel</a>
+            <button type="submit">Update Book</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

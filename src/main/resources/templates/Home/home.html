@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f4f4;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .dashboard-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin: 20px auto;
+            flex-wrap: wrap;
+        }
+        .summary-card {
+            position: relative;
+            width: 300px;
+            padding: 20px;
+            margin: 8px;
+            text-align: left;
+            border-radius: 8px;
+            overflow: hidden;
+            color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .summary-card i {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8rem;
+        }
+        .order-count {
+            font-size: 2.2rem;
+            font-weight: bold;
+        }
+        .summary-title {
+            margin: 10px 0;
+            font-size: 1.2rem;
+        }
+        .more-info-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #2980b9;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+        .more-info-btn:hover {
+            background-color: #1a5980;
+        }
+        .blue { background-color: #3498db; }
+        .green { background-color: #2ecc71; }
+        .yellow { background-color: #f1c40f; }
+        .red { background-color: #e74c3c; }
+
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        .chart-container, .table-card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 20px 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .chart-container:hover, .table-card:hover {
+            transform: translateY(-3px);
+        }
+        .orders-table, .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .orders-table th, .orders-table td,
+        .users-table th, .users-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        .orders-table th, .users-table th {
+            background-color: #007bff;
+            color: #fff;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .orders-table tr:hover, .users-table tr:hover {
+            background-color: #f0f8ff;
+        }
+        .section-title {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: #333;
+            border-left: 5px solid #007bff;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <h1 style="text-align: center; margin-top: 20px; font-size: 2.5rem;">Dashboard</h1>
+
+    <!-- Summary Cards -->
+    <div class="dashboard-container">
+        <div class="summary-card blue">
+            <i class="fas fa-box-open"></i>
+            <div class="order-count" th:text="${totalOrders}">0</div>
+            <div class="summary-title">Total Orders</div>
+            <a class="more-info-btn" th:href="@{/order/list}">More info →</a>
+        </div>
+        <div class="summary-card green">
+            <i class="fas fa-book"></i>
+            <div class="order-count" th:text="${totalBooks}">0</div>
+            <div class="summary-title">Total Books</div>
+            <a class="more-info-btn" th:href="@{/book/list}">More info →</a>
+        </div>
+        <div class="summary-card yellow">
+            <i class="fas fa-layer-group"></i>
+            <div class="order-count" th:text="${totalCategories}">0</div>
+            <div class="summary-title">Total Categories</div>
+            <a class="more-info-btn" th:href="@{/category/list}">More info →</a>
+        </div>
+        <div class="summary-card red">
+            <i class="fas fa-users"></i>
+            <div class="order-count" th:text="${totalUsers}">0</div>
+            <div class="summary-title">Total Users</div>
+            <a class="more-info-btn" th:href="@{/user/list}">More info →</a>
+        </div>
+    </div>
+
+    <!-- Chart + Recent Users -->
+    <div class="dashboard-content">
+        <div class="chart-container">
+            <h2 class="section-title">Monthly Revenue</h2>
+            <canvas id="revenueChart"></canvas>
+        </div>
+        <div class="table-card">
+            <h2 class="section-title">Recent Registered Users</h2>
+            <table class="users-table">
+                <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Registered Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${recentUsers}">
+                    <td th:text="${user.id}">1</td>
+                    <td th:text="${user.username}">Username</td>
+                    <td th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">01 Jan 2021</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="dashboard-content">
+        <div class="table-card">
+            <h2 class="section-title">Recent Orders (Last Month)</h2>
+            <table class="orders-table">
+                <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Order Date</th>
+                    <th>Total Price</th>
+                    <th>Created By</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${recentOrders}">
+                    <td th:text="${order.id}">1</td>
+                    <td th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy')}">12 Apr 2021</td>
+                    <td th:text="${#aggregates.sum(order.orderItems.![orderItemPrice * orderItemQuantity])}">$0.00
+                    </td>
+                    <td th:text="${order.user.username}">admin</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var months = [[${months}]];
+        var revenues = [[${revenues}]];
+        revenues = revenues.map(function(r) { return parseFloat(r); });
+
+        var ctx = document.getElementById('revenueChart').getContext('2d');
+        var revenueChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: months.map(function(m) { return "Month " + m; }),
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: revenues,
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) { return '$' + value; }
+                        }
+                    }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+</div>
+</body>
+</html>

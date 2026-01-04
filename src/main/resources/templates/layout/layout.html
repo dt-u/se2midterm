@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore Management</title>
+    <script src="https://kit.fontawesome.com/0aff80b14d.js" crossorigin="anonymous"></script>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f4f6f9;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: #c2c7d0;
+            transition: width 0.3s ease;
+            overflow-x: hidden;
+            position: fixed;
+            height: 100%;
+            z-index: 100;
+            top: 0;
+            left: 0;
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            height: 60px;
+            background-color: #343a40;
+            border-bottom: 1px solid #4b545c;
+        }
+
+        .sidebar.collapsed .brand-container {
+            justify-content: center;
+            padding: 15px 0;
+        }
+
+        .brand-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .sidebar.collapsed .brand-icon {
+            margin-right: 0;
+        }
+
+        .brand-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .brand-text {
+            display: none;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 10px 0;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #c2c7d0;
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .nav-link:hover {
+            background-color: #494e53;
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background-color: #3f6791;
+            color: #fff;
+        }
+
+        .nav-icon {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .nav-icon {
+            margin-right: 0;
+            width: auto;
+        }
+
+        .sidebar.collapsed .nav-text {
+            display: none;
+        }
+
+        /* Top Navigation Styles */
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+            width: calc(100% - 250px);
+        }
+
+        .main-wrapper.expanded {
+            margin-left: 70px;
+            width: calc(100% - 70px);
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff;
+            height: 60px;
+            padding: 0 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            width: 100%;
+        }
+
+        .left-nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #6c757d;
+            margin-right: 15px;
+            padding: 5px;
+        }
+
+        .menu-toggle:hover {
+            color: #343a40;
+        }
+
+        .home-link {
+            color: #6c757d;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .home-link:hover {
+            color: #343a40;
+        }
+
+        .right-nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+            color: #6c757d;
+            cursor: pointer;
+        }
+
+        .user-icon:hover {
+            color: #343a40;
+        }
+
+        /* User Dropdown Styles */
+        .avatar-container {
+            position: relative;
+            z-index: 100;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+        }
+
+        .user-dropdown {
+            position: fixed; /* Changed to fixed to ensure it's not affected by parent positioning */
+            top: 60px; /* Adjust based on your navbar height */
+            right: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 250px;
+            padding: 20px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .user-dropdown.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .user-details h3 {
+            font-size: 16px;
+            margin-bottom: 2px;
+            color: #333;
+        }
+
+        .user-details p {
+            font-size: 12px;
+            color: #666;
+            margin: 2px 0;
+        }
+
+        .sign-out-btn {
+            display: block;
+            text-align: center;
+            padding: 8px;
+            background-color: #f1f1f1;
+            color: #6c757d;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .sign-out-btn:hover {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        /* Content Area */
+        .content-wrapper {
+            flex: 1;
+            padding: 20px;
+            background-color: #f4f6f9;
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand-container">
+        <i class="fa-solid fa-book-open-reader brand-icon" style="color: #c7c7c7;"></i>
+        <span class="brand-text">BSM</span>
+    </div>
+
+    <ul class="nav-menu">
+        <!-- Admin sees all menu items -->
+        <li class="nav-item" th:if="${isAdmin}">
+            <a th:href="@{/book/list}" class="nav-link">
+                <i class="fa-solid fa-book nav-icon" style="color: #c7c7c7;"></i>
+                <span class="nav-text">Book</span>
+            </a>
+        </li>
+
+        <!-- Provider sees only their books -->
+        <li class="nav-item" th:if="${!isAdmin}">
+            <a th:href="@{/book/list/{encodedId}(encodedId=${encodedId})}" class="nav-link">
+                <i class="fa-solid fa-book nav-icon" style="color: #c7c7c7;"></i>
+                <span class="nav-text">Book</span>
+            </a>
+        </li>
+
+        <!-- Admin-only menu items -->
+        <li class="nav-item" th:if="${isAdmin}">
+            <a th:href="@{/category/list}" class="nav-link">
+                <i class="fa-solid fa-layer-group nav-icon" style="color: #c7c7c7;"></i>
+                <span class="nav-text">Category</span>
+            </a>
+        </li>
+
+        <li class="nav-item" th:if="${isAdmin}">
+            <a th:href="@{/order/list}" class="nav-link">
+                <i class="fa-solid fa-box-open nav-icon" style="color: #c7c7c7;"></i>
+                <span class="nav-text">Order</span>
+            </a>
+        </li>
+
+        <!-- Admin sees user list, provider sees their profile -->
+        <li class="nav-item">
+            <a th:if="${isAdmin}" th:href="@{/user/list}" class="nav-link">
+                <i class="fa-solid fa-users nav-icon" style="color: #c7c7c7;"></i>
+                <span class="nav-text">User</span>
+            </a>
+            <a th:if="${!isAdmin}" th:href="@{/user/detail/{encodedId}(encodedId=${encodedId})}" class="nav-link">
+                <i class="fa-solid fa-user nav-icon" style="color: #c7c7c7;"></i>
+                <span class="nav-text">Profile</span>
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper" id="mainWrapper">
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="left-nav">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a th:href="@{/home}" class="home-link">Home</a>
+        </div>
+        <div class="right-nav">
+            <div class="avatar-container">
+                <i class="fa-solid fa-circle-user user-icon" id="userAvatar" onclick="toggleUserDropdown()"></i>
+
+                <!-- User Dropdown Menu -->
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="user-info">
+                        <img th:src="@{/uploads/{img}(img=${avatar})}" alt="User Avatar" class="user-avatar">
+                        <div class="user-details">
+                            <h3 th:text="${name}">Admin Name</h3>
+                            <p th:text="${email}">admin@email.com</p>
+                        </div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="sign-out-btn">Sign out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <!-- Thymeleaf layout fragment for page content -->
+        <main layout:fragment="content">
+            <!-- Page content will be inserted here -->
+        </main>
+    </div>
+</div>
+
+<script>
+    // Toggle sidebar
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainWrapper = document.getElementById('mainWrapper');
+
+    menuToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('collapsed');
+        mainWrapper.classList.toggle('expanded');
+    });
+
+    // Global function to toggle user dropdown
+    function toggleUserDropdown() {
+        const dropdown = document.getElementById('userDropdown');
+        if (dropdown) {
+            dropdown.classList.toggle('show');
+            console.log('Toggled dropdown, now:', dropdown.classList.contains('show') ? 'visible' : 'hidden');
+        } else {
+            console.error('Dropdown element not found!');
+        }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function (e) {
+        const dropdown = document.getElementById('userDropdown');
+        const avatar = document.getElementById('userAvatar');
+
+        if (
+            dropdown &&
+            dropdown.classList.contains('show') &&
+            e.target !== dropdown &&
+            !dropdown.contains(e.target) &&
+            e.target !== avatar
+        ) {
+            dropdown.classList.remove('show');
+        }
+    });
+</script>
+</body>
+</html>
